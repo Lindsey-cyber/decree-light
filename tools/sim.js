@@ -81,6 +81,7 @@ for (let g = 0; g < N; g++) {
       if (G.phase === 'banquet') { E.endBanquet(); E.endNight(); continue; }
     }
     const en = E.G.ending;
+    if (en && E.G.phase !== 'ended') { errors['PHASE MISMATCH ' + en.id + ' ' + E.G.phase] = (errors['PHASE MISMATCH ' + en.id + ' ' + E.G.phase] || 0) + 1; }
     const key = en ? en.id : 'NO_END';
     dist[key] = (dist[key] || 0) + 1;
     nights.push(en ? en.night : 0);
