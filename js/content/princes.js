@@ -83,6 +83,6 @@ DATA.princes = {
     secret: { text: '他母妃并非病逝，先帝赐鸩，太后曾在场。' },
     attitude: '对你疏远，但见你也在夜里独行，曾塞给你一块冷糕。',
     quote: '姑姑也一个人走夜路？这块糕凉了，你别嫌。',
-    init: { favor: [25, 40], prospect: [15, 30] },
+    init: { favor: [25, 40], prospect: [22, 36] },
   },
 };
