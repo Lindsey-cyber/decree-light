@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>懿旨 · 美术与音效预览</title>
+<style>
+  body { margin: 0; padding: 16px; background: #efe6d4; color: #1c1a17; font-family: "LXGW WenKai GB Screen", serif; }
+  h1 { font-size: 18px; margin: 0 0 12px; letter-spacing: .2em; }
+  h2 { font-size: 14px; margin: 18px 0 8px; color: #8a5a3c; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 10px; }
+  .cell { display: flex; align-items: center; gap: 10px; padding: 6px; border: 1px solid #d8cbb0; border-radius: 6px; background: #f3ecdf; }
+  .big { width: 120px; height: 120px; }
+  .small { width: 48px; height: 48px; }
+  .big svg, .small svg { width: 100%; height: 100%; display: block; }
+  .label { font-size: 12px; color: #3d5a6c; }
+  .dark { background: #26221d; }
+  .dark .cell { background: #2f2a24; border-color: #4a4238; }
+  .sfx button { margin: 4px; padding: 8px 12px; font: inherit; border: 1px solid #8a5a3c; background: #f6efe2; color: #1c1a17; border-radius: 4px; }
+</style>
+</head>
+<body>
+<h1>懿旨 · 美术与音效预览</h1>
+<div class="sfx" id="sfx"></div>
+<h2>纹章 120px / 48px</h2>
+<div class="grid" id="grid"></div>
+<h2>48px 一排（灯下）</h2>
+<div class="grid dark" id="row" style="grid-template-columns:repeat(auto-fill,58px);padding:8px"></div>
+<script src="../js/art/emblems.js"></script>
+<script src="../js/audio.js"></script>
+<script>
+  var grid = document.getElementById('grid'), row = document.getElementById('row');
+  Object.keys(DATA.emblems).forEach(function (k) {
+    var c = document.createElement('div'); c.className = 'cell';
+    c.innerHTML = '<div class="big">' + DATA.emblems[k] + '</div><div><div class="small">' + DATA.emblems[k] + '</div><div class="label">' + k + '</div></div>';
+    grid.appendChild(c);
+    var s = document.createElement('div'); s.className = 'small'; s.title = k; s.innerHTML = DATA.emblems[k];
+    row.appendChild(s);
+  });
+  var box = document.getElementById('sfx');
+  var calls = [['open'], ['done'], ['expire'], ['click'], ['page'], ['tick'], ['stat', true], ['stat', false],
+               ['bell'], ['break'], ['ending', true], ['ending', false]];
+  calls.forEach(function (c) {
+    var b = document.createElement('button');
+    b.textContent = c[0] + (c.length > 1 ? '(' + c[1] + ')' : '');
+    b.onclick = function () { SFX.unlock(); SFX[c[0]](c[1]); };
+    box.appendChild(b);
+  });
+  var m = document.createElement('button');
+  function ml() { m.textContent = SFX.muted ? '静音：开' : '静音：关'; }
+  m.onclick = function () { SFX.muted = !SFX.muted; ml(); }; ml();
+  box.appendChild(m);
+</script>
+</body>
+</html>
