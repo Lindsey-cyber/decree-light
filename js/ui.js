@@ -498,6 +498,36 @@
     if (text && typeof text === 'object') text = text[en.tier || 'mid'] || text.mid || '';
     return { G, en, e, text: text || '' };
   }
+  // 差一点：离另一个结局只差几步，引人再来
+  function nearMiss() {
+    const G = E.G; const en = G.ending; const out = [];
+    const alive = E.PRINCES.filter((id) => ['dead', 'defected'].indexOf(G.chars[id].status) < 0);
+    const byPro = alive.slice().sort((a, b) => G.chars[b].prospect - G.chars[a].prospect);
+    if (/^crown_|^regent|^flee/.test(en.id) && byPro.length > 1) {
+      const top = en.id.indexOf('crown_') === 0 ? en.id.slice(6) : byPro[0];
+      const second = byPro.find((id) => id !== top);
+      const gap = G.chars[top].prospect - G.chars[second].prospect;
+      if (second && gap <= 12) out.push(`${P(second).short}的储望只差 ${gap}。再推一把，坐上去的就是他。`);
+    }
+    const crown = en.who;
+    if (crown && /^crown_/.test(en.id)) {
+      const c = G.chars[crown]; const miss = [];
+      if (c.favor < 80) miss.push(`他对你的好感还差 ${80 - c.favor}`);
+      if (G.stats.trust < 60) miss.push(`太后信任还差 ${60 - G.stats.trust}`);
+      if (!G.levers[crown]) miss.push('你手里没有他的把柄');
+      if (miss.length <= 2) out.push(`离「垂帘」只差：${miss.join('，')}。`);
+    }
+    if (!/flee/.test(en.id)) {
+      const lov = E.PRINCES.find((id) => G.flags['affair_' + id]);
+      if (lov && G.chars[lov].favor < 75) out.push(`你和${P(lov).short}之间，还差一点。好感 ${G.chars[lov].favor}/75。`);
+    }
+    if (/_zero$|_max$|^cold$/.test(en.id) && G.rewindsLeft > 0) out.push(`止于第${'一二三四五六七'[Math.min(en.night, 7) - 1]}夜。你还有 ${G.rewindsLeft} 次回溯。`);
+    if (/_zero$|_max$/.test(en.id)) {
+      const k = en.id.split('_')[0];
+      out.push(`${E.STAT_NAMES[k]}是这一局的死穴。下一局，盯住它。`);
+    }
+    return out.slice(0, 2);
+  }
   function unknownSecret() {
     const G = E.G;
     const ids = E.PRINCES.filter((id) => !(G.revealed[id] || {}).secret);
@@ -528,6 +558,7 @@
         </div>
       </div>
       ${en.isNew ? `<div class="newmem"><b>解锁前世记忆 · ${esc((e.memory || {}).name || '')}</b><p>「${esc((e.memory || {}).text || '')}」</p><small>${esc(fxDesc(en.id))}，可带入下一局</small></div>` : '<div class="newmem old">这个结局，你从前见过。</div>'}
+      ${nearMiss().map((t) => `<div class="near">${esc(t)}</div>`).join('')}
       ${sec ? `<div class="unknown">你始终不知道——${esc(P(sec.id).short)}的秘密：${esc(sec.head)}<span class="blur">${esc(sec.tail)}</span></div>` : ''}
       <div class="progress">结局图鉴 ${n}/${E.ENDING_IDS.length}<span class="pbar"><span style="width:${n / E.ENDING_IDS.length * 100}%"></span></span></div>
       <button class="primary big" data-act="newRun">再开一局</button>

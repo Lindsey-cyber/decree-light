@@ -348,3 +348,4 @@ label.f:has(input[type=checkbox]) { flex-direction: row; align-items: center; }
 
 .ph-banquet .court { display: none; }
 .dot.who { width: 18px; padding: 0; border-radius: 50%; color: #c99a8a; border-color: #6a4b44; }
+.near { margin: 8px 0; padding: 6px 10px; font-size: .9rem; color: var(--paper2); border-left: 2px solid var(--gold-line); animation: rise .6s 1.4s both; }
