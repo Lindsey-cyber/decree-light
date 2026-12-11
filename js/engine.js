@@ -243,6 +243,7 @@
     emit('open', G.pending);
     G.pending = null;
     overflowHand();
+    if (G.ending) { save(); return; }
     if (G.night === 3 && !G.flags.north_done) G.phase = 'north';
     else beginDay();
     save();
@@ -369,7 +370,7 @@
   }
   function onHear(h, m, tag, distorted) {
     if (h === 'taihou') {
-      if (TAIHOU_HATES[tag]) { addStat('trust', distorted ? -6 : -4); emit('changes', [{ who: 'player', k: 'trust', d: -5 }]); }
+      if (TAIHOU_HATES[tag]) { const d = distorted ? -6 : -4; addStat('trust', d); emit('changes', [{ who: 'player', k: 'trust', d }]); checkExtremes(); }
       return;
     }
     if (!isPrince(h) || h === m.subject) return;
@@ -756,6 +757,7 @@
     });
     // 宫中用度
     applyEffects({ silver: -1, ears: -1, fear: -2 });
+    if (G.ending) { G.phase = 'ended'; save(); return report; }
     G.phase = 'nightEnd';
     G.nightReport = report;
     G.banquet = null; G.chongTarget = null;
@@ -763,7 +765,7 @@
     return report;
   }
   function nextNight() {
-    if (G.ending) return;
+    if (G.ending) { G.phase = 'ended'; save(); emit('ending', G.ending); return; }
     if (G.night >= NIGHTS) return finalEnding();
     G.night++;
     startNight();

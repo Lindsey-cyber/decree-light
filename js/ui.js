@@ -114,7 +114,7 @@
     const G = E.G;
     if (V.screen === 'title' || !G) return renderTitle();
     if (V.screen === 'prologue') return renderPrologue();
-    if (G.phase === 'ended' && !V.hold) return renderEnding();
+    if ((G.phase === 'ended' || G.ending) && !V.hold) { G.phase = 'ended'; return renderEnding(); }
     $app.innerHTML = `<div class="game night-${G.night} ph-${V.hold || G.phase}">${topBar()}${handBar()}<main class="stage">${stage()}</main>${court()}</div>`;
     applyFlash();
     const inp = document.getElementById('freeInput');
@@ -638,7 +638,7 @@
       case 'rewind': {
         if (!G || G.rewindsLeft <= 0) { toast('回溯已用尽。'); return; }
         if (!confirm(`回溯到第${'一二三四五六七'[G.night - 1]}夜黄昏？（余 ${G.rewindsLeft} 次）`)) return;
-        if (E.rewind()) { sfx('bell'); V.sub = null; V.evResult = null; V.banq = null; V.banqEnd = null; V.northRes = null; V.screen = 'game'; toast('灯影一晃，又回到了黄昏。'); render(); }
+        if (E.rewind()) { sfx('bell'); V.hold = null; V.thinking = false; V.justOpened = null; V.openedForNorth = null; V.sub = null; V.evResult = null; V.banq = null; V.banqEnd = null; V.northRes = null; V.screen = 'game'; toast('灯影一晃，又回到了黄昏。'); render(); }
         return;
       }
       case 'event': if (G.actionsLeft <= 0) { toast('今日行事已尽，入夜吧。'); return; } V.sub = 'event'; V.evId = arg; V.evResult = null; sfx('page'); render(); return;
